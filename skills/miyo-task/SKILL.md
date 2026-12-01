@@ -230,8 +230,9 @@ Relay these plainly when you create a task; they are what the user can rely on:
   on, change, run or delete one. Those take a person.
 - Each run's result is the file it wrote. The Miyo app's Activity tab, under Local
   with the Tasks filter, lists each run with the file it wrote and its one-line
-  summary. Miyo sends no notification, so for "remind me to ..." say which file the
-  reminder will land in.
+  summary. A run that works sends no notification, so for "remind me to ..." say
+  which file the reminder will land in. A scheduled or catch-up run that fails,
+  writes nothing, or is cut off when Miyo quits does send a desktop notification.
 - Each run uses the user's own agent login and counts against their plan, so a task
   that runs often costs accordingly.
 - For an OpenCode task, check the user's OpenCode config for `share: "auto"`. If it is
