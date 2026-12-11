@@ -8,7 +8,8 @@ description: >-
   don't mention "Miyo," "notes," or a filename: "what did I decide about X", "find
   my doc on Y", "what did I ask ChatGPT about Z", "summarize what I have on …",
   "did I already write something about …". Also for listing/inspecting their
-  indexed files and folders. Commands: `miyo search`, `miyo files`, `miyo folders`.
+  indexed files and folders, and for seeing what topics their knowledge base covers.
+  Commands: `miyo search`, `miyo topics`, `miyo files`, `miyo folders`.
   (To convert a PDF to text, use the separate `miyo-parse` skill.)
 ---
 
@@ -72,8 +73,8 @@ once, and pointing the CLI at a non-default service (`MIYO_URL`).
 
 ## Commands
 
-`miyo search <query>` searches, `miyo files` lists indexed files, and `miyo folders`
-lists indexed folders. `miyo <command> --help` gives each one's flags. Pass `--json`
+`miyo search <query>` searches, `miyo topics` shows what the knowledge base covers,
+`miyo files` lists indexed files, and `miyo folders` lists indexed folders. `miyo <command> --help` gives each one's flags. Pass `--json`
 whenever you parse the output.
 (`miyo mcp` also exists but is **deprecated** — don't use or recommend it.)
 
@@ -161,6 +162,40 @@ miyo files --order-by mtime -n 10  # 10 most-recently-modified files
 topic", use `miyo search`. In `miyo folders`, `indexed_files` below `total_files`
 means a scan is still running and search may miss files. A folder's `allow_writes`
 field is left over from an old switch and no longer decides anything.
+
+## The Miyo Universe: topics
+
+Miyo sorts every indexed file into topics by meaning, in the background. The app
+shows them as the Universe. Topics cut
+across folders and can mix notes with saved chats. Search finds the best few matches
+for words you already know; the Universe is for the questions search answers badly.
+
+```bash
+miyo topics                 # every topic: size, keywords, example files, folders, dates
+miyo topics 12              # topic 12: its subtopics and its files, most typical first
+miyo topics 12 --offset 50  # the next 50 files of a large topic
+miyo search --topic 12 "renewal terms"   # search inside one topic only
+```
+
+Reach for it in these cases:
+
+- **"What do I have?"** or any question about what the knowledge base covers. Run
+  `miyo topics` and answer from it. Do not page through `miyo files` and guess from
+  filenames.
+- **You don't know the user's vocabulary.** Read `miyo topics` first, then word the
+  search with the keywords the user's own files use.
+- **"Everything on X."** Search returns the best few matches, not the whole set. Each
+  search result names its topic; when the hits gather in one topic, `miyo topics <id>`
+  lists all of its files, and its file count tells you how much you have not read.
+- **A word with several meanings.** If results mix senses, repeat the search with
+  `--topic <id>` for the sense you want.
+
+For a specific fact, go straight to `miyo search`; the Universe adds a step and nothing else.
+
+Topic keywords are a rough label computed from the files, not names the user chose, so
+check a topic against its example files before describing it to the user. Ids stay the
+same across rebuilds. If a command says the Universe is still being prepared, or that the
+knowledge base is too large for it, carry on with `miyo search` and `miyo files`.
 
 ## Guidance for agents
 

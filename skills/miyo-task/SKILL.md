@@ -79,29 +79,25 @@ said where the result should go, ask them before creating anything.
 Miyo. `miyo folders` lists them. Look inside the right one so the prompt can name real
 paths (here, daily notes named `Daily/YYYY-MM-DD.md`).
 
-**3. Create it, with yourself as the runner.** Claude Code:
+**3. Create it.** Name no agent, and the task runs with the one the user connected in
+Miyo's Agents tab:
 
 ```bash
 miyo task create \
   --name "Loose ends" \
-  --agent claude-code --agent-path "$(command -v claude)" \
   --folder "/Users/me/Notes" \
   --output "Daily" \
   --rule "DTSTART:20261001T090000\nRRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR" \
   --prompt "Append to today's daily note, Daily/YYYY-MM-DD.md, creating it if it doesn't exist yet. Read yesterday's daily note (on a Monday, read Friday's) and list what I left unfinished: unchecked boxes and TODO lines. Add them at the end of today's note under a '## Loose ends' heading, one per line, or 'Nothing left open.' if there are none. Don't change anything else in either note. Finish with one line saying what you changed, and what was refused or failed if anything you needed was."
 ```
 
-The output is `Daily`, the folder, because today's note has a new name every day.
-Codex writes `--agent codex --agent-path "$(command -v codex)"` in the same place, and
-OpenCode `--agent opencode --agent-path "$(command -v opencode)"`. It prints the saved
-task and its next three runs:
+The output is `Daily`, the folder, because today's note has a new name every day. It
+prints the saved task and its next three runs:
 
 ```
 No --timezone given, so the task runs in this machine's time zone, America/Los_Angeles.
 Created task "Loose ends" (c0c2fbe8-0750-4e08-9e5c-a2bc15b0c8b7)
-   Agent: claude-code  Enabled: no
-   Agent path: /Users/me/.local/bin/claude
-   PATH: /Users/me/.local/bin:/opt/homebrew/bin:/usr/bin:/bin
+   Agent: connected (Claude Code)  Enabled: no
    Folder: /Users/me/Notes
    Output: Daily
    Rule: DTSTART:20261001T090000\nRRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR  Time zone: America/Los_Angeles
@@ -138,9 +134,16 @@ miyo task enable "Loose ends"
 
 ## Choosing the agent
 
-Name yourself: `--agent claude-code`, `codex`, or `opencode`. If you are none of
-them, ask the user which one to use, and check it is installed. OpenCode has to be
-2.x: Miyo refuses an OpenCode 1.x executable and says to update it.
+Leave `--agent` out. The user chooses the agent once, in Miyo's Agents tab, and every
+task without one of its own follows that choice. `--agent connected` puts a task back on
+it.
+
+Give a task its own agent only when the user asks for a particular one, or when Miyo
+answers that no agent is connected (an older Miyo says `Unknown agent`) and the user would
+rather not connect one. Then name yourself: `--agent claude-code`, `codex`, or `opencode`
+with `--agent-path`. If you are none of them, ask the user which one to use, and check it
+is installed. OpenCode has to be 2.x: Miyo refuses an OpenCode 1.x executable and says to
+update it.
 
 Take `--agent-path` from your own shell (`"$(command -v claude)"`; PowerShell:
 `(Get-Command claude).Source`). If that prints an alias or nothing, find the real file
@@ -195,8 +198,8 @@ When the test run was refused something the task needs:
 1. Tell the user what was refused and why the task needs it.
 2. Propose the narrowest fix: a prompt that does without it when the task can, or else
    a change to their agent's own settings that allows only that, such as a rule for
-   that one command rather than every shell command. You are the task's agent, so
-   these are your own settings.
+   that one command rather than every shell command. The settings are those of the
+   agent the run names, which may not be you.
 3. Change the settings only after the user says yes. The change outlives the task:
    every later run gets it, and so does the user's own use of their agent.
 4. Run the test again.
