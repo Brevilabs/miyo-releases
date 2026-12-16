@@ -1,7 +1,7 @@
 ---
 name: miyo-task
 description: >-
-  Schedule a prompt for Claude Code, Codex or OpenCode to run on this computer
+  Schedule a prompt for Claude Code, Codex, Antigravity or OpenCode to run on this computer
   at set times and write its result to a file in the user's folders, and manage
   those scheduled tasks, with the local `miyo task` CLI. Reach for this whenever the
   user wants an agent to do something later or on a repeat, even when they
@@ -140,7 +140,8 @@ it.
 
 Give a task its own agent only when the user asks for a particular one, or when Miyo
 answers that no agent is connected (an older Miyo says `Unknown agent`) and the user would
-rather not connect one. Then name yourself: `--agent claude-code`, `codex`, or `opencode`
+rather not connect one. Then name yourself: `--agent claude-code`, `codex`, `antigravity` (its
+command is `agy`), or `opencode`
 with `--agent-path`. If you are none of them, ask the user which one to use, and check it
 is installed. OpenCode has to be 2.x: Miyo refuses an OpenCode 1.x executable and says to
 update it.
@@ -191,6 +192,8 @@ read "succeeded", so look for refusals in the test run's last line:
 - Claude Code says what it was refused, naming the command.
 - Codex's sandbox doesn't refuse a command, it lets it fail: a network call or a write
   outside the task's folder fails, and only the last line says so, if the prompt asked.
+- Antigravity refuses whatever would need approval, such as a shell command or a write
+  outside the folder, and carries on. Its run ends with no last line when it was refused.
 - OpenCode refuses whatever would need approval and carries on.
 
 When the test run was refused something the task needs:
